@@ -12,7 +12,6 @@ sdkconfig). The machine's own behaviour, lessons and tests are esp32coupe's
 | Path | What |
 |---|---|
 | `src/main.c` | The Coupé as an `emu_machine_t`: esp32coupe's `main/main.c` (its only glue file: the Memory row's NVS calls, the ROM and the drives are in it) through `../sdlemu/tools/port_glue.py` and `port_finish.py`, then by hand: `emu/nvs.h` (the tool dropped `nvs.h` without it), the ROM from `~/sdlemu/coupe/roms/coupe.rom` (`emu_rom_read()`, exactly 32 KiB: read into a byte more; esp32coupe's check), the messages, a header comment. No `shutdown()`: the core writes each sector to its file and flushes |
-| `tools/keys.py` | Text into the console's `k <HID usage>` keys (the console has no typing command), the host harness's table |
 | `CMakeLists.txt` | The core's sources globbed (`CONFIGURE_DEPENDS`); `CONFIG_Z80_TIMING_TSTATES`, `CONFIG_Z80_CONTENTION` (esp32coupe's `sdkconfig.defaults`) |
 
 The name stays `SAM Coupe` (ASCII), as on the boards: the setup screen's
@@ -25,14 +24,16 @@ the siblings").
 ```sh
 ../sdlemu/tools/pi.sh sdlcoupe build
 ../sdlemu/tools/pi.sh sdlcoupe headless     # or run: the window here
-mapfile -d '' keys < <(tools/keys.py '\nPRINT 6+7\n')
-../sdlemu/tools/console.sh i "${keys[@]}" @2 's /tmp/x.png'
+../sdlemu/tools/console.sh i 'k 2c' 'T print 6+7\n' @2 's /tmp/x.png'
 ```
 
 Console: the runtime's (`h`) and esp32coupe's: `k <hex>` taps a key by
 its HID usage (held 120 ms; `k 42` F9: boot, `k 28` Enter, `k 2c`
-Space), `K <hex> 0|1` holds one. `tools/keys.py` sends a key every 0.25 s.
-Typing goes wrong where the machine isn't listening yet:
+Space), `K <hex> 0|1` holds one, `T <text>` types (`\n` RETURN; leading
+spaces dropped; the ROM's characters, a key every 6 frames, after what's
+still being typed: `coupe_type()`, since 2026-11-29, when it replaced a
+`tools/keys.py` that turned text into `k` keys). Typing goes wrong where
+the machine isn't listening yet:
 - The ROM's start-up screen (the colour bars) takes the first key to
   leave it, and after a cold reset (`r`) keys 3 s later were ignored (6 s
   later they worked): wait for it (a picture), then Enter.

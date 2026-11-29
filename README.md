@@ -90,7 +90,7 @@ It belongs to the SDL desktop family of the ESP32 emulators:
   make blank ones, and watch the machine and its drives live: paging, the screen mode, the
   palette, the SAA1099's channels
 - **Sound** through SDL (PipeWire, PulseAudio or ALSA), the machine paced by the clock
-- **Console** on the terminal and on `127.0.0.1:6400`: keys, media, screenshots
+- **Console** on the terminal and on `127.0.0.1:6400`: keys, typing, media, screenshots
 
 ## Getting started
 
@@ -184,8 +184,7 @@ flowchart LR
 ../sdlemu/tools/pi.sh sdlcoupe build      # from another computer: sync to the Pi, build there
 ../sdlemu/tools/pi.sh sdlcoupe run        # its window on this computer (ssh -C -Y)
 ../sdlemu/tools/pi.sh sdlcoupe headless   # no window: drive it through the console
-mapfile -d '' keys < <(tools/keys.py '\nPRINT 6+7\n')   # typing: the console's keys
-../sdlemu/tools/console.sh i "${keys[@]}" @2 's /tmp/shot.png'
+../sdlemu/tools/console.sh i 'k 2c' 'T print 6+7\n' @2 's /tmp/shot.png'   # a key, typing, a picture
 ```
 
 `CLAUDE.md` has the details: the layout, how it was ported, the checks; esp32coupe's own
