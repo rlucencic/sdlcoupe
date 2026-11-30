@@ -6,7 +6,7 @@
  * machine esp32coupe's (its keymap too: coupe_hid_key()); this file plugs
  * the Coupé into it, as esp32coupe's main/main.c does on the boards (and
  * mostly is that file): memory, the ROM, the Memory row, the drives,
- * status.
+ * status; and the gamepads' keys.
  */
 #include "coupe.h"
 #include "emu/emu.h"
@@ -298,6 +298,12 @@ static bool console_command(const char *line)
     return false;
 }
 
+/* Gamepads (the runtime's): joystick 1, which the Coupé reads as keys 6-0
+ * (as Sinclair's): 9 up, 8 down, 6 left, 7 right, 0 fire (A or B); Start
+ * RETURN, Back SPACE
+ */
+static const uint8_t gamepad_keys[8] = { 0x26, 0x25, 0x23, 0x24, 0x27, 0x27, 0x28, 0x2C };
+
 static const emu_machine_t machine = {
     /* ASCII, as for the boards' LVGL font: the setup screen's fallback
      * font (SDL's 8 x 8, without SDL3_ttf) has no é
@@ -317,6 +323,7 @@ static const emu_machine_t machine = {
     .audio_hz = COUPE_AUDIO_HZ,
     .audio_render = coupe_audio_render,
     .hid_key = coupe_hid_key,
+    .gamepad_keys = gamepad_keys,
     .choices = choices,
     .choice_count = sizeof(choices) / sizeof(choices[0]),
     .disks = &disks,

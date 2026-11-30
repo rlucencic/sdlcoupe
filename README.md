@@ -146,7 +146,8 @@ disks are remembered across starts. `build/sdlcoupe --help` lists the options.
 
 Keyboard, by position: Ctrl is CNTRL, left Alt SYMBOL, right Alt EDIT, Esc ESC, ` INV, Caps Lock
 CAPS, Backspace and Delete DELETE, F1-F9 the SAM's F1-F9 and F10 its F0, the ISO # key (beside
-Enter) the SAM's :, the keypad's + its +.
+Enter) the SAM's :, the keypad's + its +. A gamepad is joystick 1, keys 6-0 to the SAM (the d-pad or
+the left stick, any button fire; Start RETURN, Back SPACE).
 
 ## How it works
 
