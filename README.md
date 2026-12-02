@@ -55,7 +55,8 @@ It belongs to the SDL desktop family of the ESP32 emulators:
 [sdlami](https://github.com/rlucencic/sdlami) (Amiga 500, 2000, 600, 1200),
 [sdlql](https://github.com/rlucencic/sdlql) (Sinclair QL),
 [sdlelectron](https://github.com/rlucencic/sdlelectron) (Acorn Electron),
-[sdloric](https://github.com/rlucencic/sdloric) (Oric Atmos).
+[sdloric](https://github.com/rlucencic/sdloric) (Oric Atmos),
+[sdlpcw](https://github.com/rlucencic/sdlpcw) (Amstrad PCW).
 
 ## Features
 
