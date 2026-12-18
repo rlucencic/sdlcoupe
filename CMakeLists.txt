@@ -6,7 +6,7 @@
 # The Coupé itself is esp32coupe's (../esp32coupe/components/coupe,
 # platform independent), the runtime sdlemu's (../sdlemu), the Z80
 # esp32emu's (../esp32emu): all four cloned side by side.
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.21)
 project(sdlcoupe C)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -33,6 +33,7 @@ target_include_directories(sdlcoupe PRIVATE
 target_compile_definitions(sdlcoupe PRIVATE CONFIG_Z80_TIMING_TSTATES=1 CONFIG_Z80_CONTENTION=1)
 sdlemu_add_cores(sdlcoupe z80)
 target_link_libraries(sdlcoupe PRIVATE sdlemu)
-target_compile_options(sdlcoupe PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-unused-result)
+sdlemu_runtime_dlls(sdlcoupe)
+sdlemu_warnings(sdlcoupe -Wno-unused-result)
 
 install(TARGETS sdlcoupe)
