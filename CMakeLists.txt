@@ -23,6 +23,7 @@ add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../sdlemu" sdlemu)
 file(GLOB COUPE_SOURCES CONFIGURE_DEPENDS "${ESP32COUPE_DIR}/components/coupe/*.c")
 add_executable(sdlcoupe
     src/main.c
+    src/keymap.c
     ${COUPE_SOURCES})
 target_include_directories(sdlcoupe PRIVATE
     src

@@ -9,6 +9,7 @@
  * status; and the gamepads' keys.
  */
 #include "coupe.h"
+#include "keymap.h"
 #include "emu/emu.h"
 #include "emu/nvs.h"
 
@@ -322,7 +323,7 @@ static const emu_machine_t machine = {
     .render_line = coupe_render_line,
     .audio_hz = COUPE_AUDIO_HZ,
     .audio_render = coupe_audio_render,
-    .hid_key = coupe_hid_key,
+    .hid_key = keymap_hid_key,
     .gamepad_keys = gamepad_keys,
     .choices = choices,
     .choice_count = sizeof(choices) / sizeof(choices[0]),
