@@ -198,7 +198,7 @@ static void screen_mode(emu_screen_t *mode)
 }
 
 static const char *const drive_names[] = {"Drive 1", "Drive 2"};
-static const char *const extensions[] = {".mgt", ".dsk", ".cpm", NULL};
+static const char *const extensions[] = {".mgt", ".dsk", ".cpm", ".sad", NULL};
 static const disks_size_t disk_sizes[] = {
     {COUPE_DISK_BYTES, "800 KiB (SAMDOS, MasterDOS)"},
     {737280, "720 KiB (Pro-DOS CP/M)"},
