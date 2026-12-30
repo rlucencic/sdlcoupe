@@ -11,6 +11,7 @@
 #include "coupe.h"
 #include "keymap.h"
 #include "emu/emu.h"
+#include "emu/net.h"
 #include "emu/nvs.h"
 
 #include <stdio.h>
@@ -114,6 +115,55 @@ static bool load_rom(uint8_t *rom)
     return true;
 }
 
+/* MIDI over TCP on 127.0.0.1:2334 (matching sdlste/sdltt) */
+static emu_socket_t s_midi_listen = EMU_NO_SOCKET;
+static emu_socket_t s_midi_client = EMU_NO_SOCKET;
+
+static void midi_out(uint8_t byte)
+{
+    if (s_midi_client != EMU_NO_SOCKET) {
+        (void)emu_net_send(s_midi_client, &byte, 1);
+    }
+}
+
+static void midi_poll(void)
+{
+    static bool opened;
+    if (!opened) {
+        opened = true;
+        emu_socket_t fd = emu_net_listen(false, 2334, 1);
+        if (fd != EMU_NO_SOCKET) {
+            emu_net_nonblocking(fd);
+            s_midi_listen = fd;
+        }
+    }
+    if (s_midi_listen != EMU_NO_SOCKET && s_midi_client == EMU_NO_SOCKET) {
+        emu_socket_t c = emu_net_accept(s_midi_listen);
+        if (c != EMU_NO_SOCKET) {
+            emu_net_nonblocking(c);
+            s_midi_client = c;
+        }
+    }
+    if (s_midi_client != EMU_NO_SOCKET) {
+        uint8_t buf[64];
+        int n = emu_net_recv(s_midi_client, buf, sizeof(buf));
+        if (n == 0 || n == -1) {
+            emu_net_close(s_midi_client);
+            s_midi_client = EMU_NO_SOCKET;
+        } else {
+            for (int i = 0; i < n; i++) {
+                coupe_midi_receive(buf[i]);
+            }
+        }
+    }
+}
+
+static void run_frame(void)
+{
+    midi_poll();
+    coupe_run_frame();
+}
+
 static bool start(void)
 {
     if (!config.ram || !config.rom || !config.pictures || !config.contention || !config.audio) {
@@ -133,6 +183,7 @@ static bool start(void)
     }
     config.ram_size = memory_choice ? COUPE_RAM_SIZE : COUPE_RAM_256K;
     coupe_init(&config);
+    coupe_midi_tx(midi_out);
     return true;
 }
 
@@ -355,7 +406,7 @@ static const emu_machine_t machine = {
     .storage = storage,
     .start = start,
     .reset = coupe_reset,
-    .run_frame = coupe_run_frame,
+    .run_frame = run_frame,
     .screen_mode = screen_mode,
     .screen_signature = coupe_screen_signature,
     .render_line = coupe_render_line,
