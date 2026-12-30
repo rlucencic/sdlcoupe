@@ -25,6 +25,7 @@ static coupe_config_t config = {.ram_size = COUPE_RAM_SIZE};
 static uint8_t *rom;
 static const char *rom_source;
 static uint8_t memory_choice = 1;
+static uint8_t ext_ram_choice = 0;      /* 0 None, 1 1 MB, 2 2 MB, 3 4 MB */
 
 static int get_memory(void)
 {
@@ -46,9 +47,31 @@ static void set_memory(int index)
     }
 }
 
+static int get_ext_ram(void)
+{
+    return ext_ram_choice;
+}
+
+static void set_ext_ram(int index)
+{
+    if (index < 0 || index > 3 || index == ext_ram_choice) {
+        return;
+    }
+    ext_ram_choice = (uint8_t)index;
+    nvs_handle_t handle;
+    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) == ESP_OK) {
+        if (nvs_set_u8(handle, "ext_ram", ext_ram_choice) == ESP_OK) {
+            nvs_commit(handle);
+        }
+        nvs_close(handle);
+    }
+}
+
 static const char *const memory_names[] = {"256 KB", "512 KB", ""};
+static const char *const ext_ram_names[] = {"None", "1 MB", "2 MB", "4 MB", ""};
 static const emu_choice_t choices[] = {
     {.label = "Memory", .names = memory_names, .get = get_memory, .set = set_memory},
+    {.label = "External RAM", .names = ext_ram_names, .get = get_ext_ram, .set = set_ext_ram},
 };
 
 static void reserve_memory(void)
@@ -59,9 +82,13 @@ static void reserve_memory(void)
         if (nvs_get_u8(handle, "memory", &saved) == ESP_OK && saved <= 1) {
             memory_choice = saved;
         }
+        if (nvs_get_u8(handle, "ext_ram", &saved) == ESP_OK && saved <= 3) {
+            ext_ram_choice = saved;
+        }
         nvs_close(handle);
     }
     config.ram = malloc(COUPE_RAM_SIZE);
+    config.ext_ram = calloc(1, COUPE_EXT_RAM_MAX);
     rom = malloc(COUPE_ROM_SIZE + 1);   /* (a byte more: a longer file shows) */
     config.rom = rom;
     config.pictures = calloc(2 * COUPE_FRAME_PIXELS, sizeof(uint16_t));
@@ -98,6 +125,11 @@ static bool start(void)
         snprintf(message, sizeof(message), "No ROM: copy the 32 KiB %s into %s.", ROM_FILE, emu_rom_dir());
         emu_set_message(message);
         return false;
+    }
+    static const size_t ext_sizes[] = {0, 1024 * 1024, 2 * 1024 * 1024, 4 * 1024 * 1024};
+    config.ext_ram_size = config.ext_ram && ext_ram_choice <= 3 ? ext_sizes[ext_ram_choice] : 0;
+    if (config.ext_ram_size) {
+        memset(config.ext_ram, 0, config.ext_ram_size);
     }
     config.ram_size = memory_choice ? COUPE_RAM_SIZE : COUPE_RAM_256K;
     coupe_init(&config);
