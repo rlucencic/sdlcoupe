@@ -86,7 +86,7 @@ It belongs to the SDL desktop family of the ESP32 emulators:
 - **Setup screen** in the window, first thing at start and any time with Ctrl+Alt+M:
   the memory, the sound's volume, the drives (insert, eject, new blank disks), Start / Back /
   Restart, Reset
-- **The computer's keyboard**: keys by position, as the boards' Bluetooth keyboards
+- **The computer's keyboard**: symbolic US / Apple ISO mapping (typed characters match the SAM Coupé)
 - **Web page** at `http://<the Pi>:8080/`: drop images (or ZIP files) onto it, insert them,
   make blank ones, and watch the machine and its drives live: paging, the screen mode, the
   palette, the SAA1099's channels
@@ -146,9 +146,10 @@ this repository.
 Disks live in `~/sdlemu/coupe/`, settings in `~/.config/sdlemu/settings.ini`; the inserted
 disks are remembered across starts. `build/sdlcoupe --help` lists the options.
 
-Keyboard, by position: Ctrl is CNTRL, left Alt SYMBOL, right Alt EDIT, Esc ESC, ` INV, Caps Lock
-CAPS, Backspace and Delete DELETE, F1-F9 the SAM's F1-F9 and F10 its F0, the ISO # key (beside
-Enter) the SAM's :, the keypad's + its +. A gamepad is joystick 1, keys 6-0 to the SAM (the d-pad or
+Keyboard, symbolic (US / Apple ISO layout): typed letters, digits and symbols match the SAM
+Coupé's characters (including `` ` `` and `~`). Special keys: Ctrl is CNTRL, left Alt SYMBOL,
+right Alt EDIT, Esc ESC, Caps Lock CAPS, Backspace and Delete DELETE, F1-F9 the SAM's F1-F9 and
+F10 its F0, the keypad's + its +. A gamepad is joystick 1, keys 6-0 to the SAM (the d-pad or
 the left stick, any button fire; Start RETURN, Back SPACE).
 
 ## How it works
