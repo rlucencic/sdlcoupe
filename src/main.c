@@ -296,6 +296,12 @@ static bool console_command(const char *line)
         coupe_hid_key(usage, down != 0);
         return true;
     }
+    int dx = 0, dy = 0;
+    unsigned buttons = 0;
+    if (line[0] == 'M' && sscanf(line + 1, "%d %d %u", &dx, &dy, &buttons) == 3) {
+        coupe_mouse(dx, dy, (uint8_t)buttons);
+        return true;
+    }
     return false;
 }
 
@@ -324,6 +330,7 @@ static const emu_machine_t machine = {
     .audio_hz = COUPE_AUDIO_HZ,
     .audio_render = coupe_audio_render,
     .hid_key = keymap_hid_key,
+    .hid_mouse = coupe_mouse,
     .gamepad_keys = gamepad_keys,
     .choices = choices,
     .choice_count = sizeof(choices) / sizeof(choices[0]),
